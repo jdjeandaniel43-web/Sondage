@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ton avis sur un livre pour étudiants en santé</title>
+<style>
+  :root {
+    --vert: #2e7d32;
+    --vert-fonce: #1b5e20;
+    --vert-clair: #e8f5e9;
+    --blanc: #ffffff;
+    --texte: #1c2b1d;
+    --gris: #5f6f60;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--vert-clair);
+    color: var(--texte);
+    font-size: 17px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .bande {
+    background: var(--vert);
+    color: var(--blanc);
+    padding: 14px 16px;
+    font-weight: 700;
+    font-size: 17px;
+    text-align: center;
+  }
+  .carte {
+    background: var(--blanc);
+    max-width: 480px;
+    margin: 16px auto 32px;
+    border-radius: 14px;
+    padding: 22px 18px 26px;
+    box-shadow: 0 1px 4px rgba(27,94,32,.15);
+  }
+  h1 { font-size: 22px; color: var(--vert-fonce); line-height: 1.3; margin-bottom: 14px; }
+  .accueil p { margin-bottom: 12px; }
+  .progression {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .progression span { font-size: 16px; font-weight: 700; color: var(--vert-fonce); white-space: nowrap; }
+  .barre {
+    flex: 1;
+    height: 10px;
+    background: var(--vert-clair);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .barre div { height: 100%; background: var(--vert); }
+  .question { font-size: 19px; font-weight: 700; margin-bottom: 16px; color: var(--vert-fonce); }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border: 2px solid #cfe3d0;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    font-size: 17px;
+  }
+  .option input { width: 24px; height: 24px; accent-color: var(--vert); flex-shrink: 0; margin-top: 2px; }
+  .option.choisi { border-color: var(--vert); background: var(--vert-clair); }
+  .bouton {
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    border: none;
+    border-radius: 12px;
+    background: var(--vert);
+    color: var(--blanc);
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .bouton:disabled { background: #a5c8a7; cursor: not-allowed; }
+  .bouton.secondaire { background: var(--blanc); color: var(--vert-fonce); border: 2px solid var(--vert); }
+  .bouton.whatsapp { background: #25d366; }
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    border: 2px solid #cfe3d0;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 17px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--vert); }
+  .compteur { font-size: 15px; color: var(--gris); text-align: right; margin-top: 4px; }
+  .erreur { color: #b3261e; font-size: 16px; margin-top: 10px; text-align: center; }
+  .centre { text-align: center; }
+  .grand-emoji { font-size: 44px; margin: 10px 0; }
+  .cache { display: none; }
+  .footer { text-align: center; font-size: 15px; color: var(--gris); padding-bottom: 24px; }
+</style>
+</head>
+<body>
+<div class="bande">💚 Sondage · 3 minutes · anonyme</div>
+
+<div class="carte">
+
+  <section id="accueil">
+    <h1>Ton avis sur un livre pour gagner de l'argent pendant tes études de santé</h1>
+    <div class="accueil">
+      <p>Salut ! Je suis étudiant en soins infirmiers à Lomé.</p>
+      <p>J'écris un livre pour les étudiants en soins infirmiers et en obstétrique qui veulent gagner leur propre argent sans toujours le demander à leurs parents, et sans soigner personne.</p>
+      <p>Ton avis va décider si je l'écris ou pas. Ça prend 3 minutes. Réponds franchement. Merci 🙏</p>
+    </div>
+    <button class="bouton" id="btn-commencer">Commencer</button>
+  </section>
+
+  <section id="q1" class="cache">
+    <div class="progression"><span>1/6</span><div class="barre"><div style="width:16%"></div></div></div>
+    <p class="question">Tu es étudiant(e) en quelle filière ?</p>
+    <label class="option"><input type="radio" name="q1" value="Soins infirmiers"><span>Soins infirmiers</span></label>
+    <label class="option"><input type="radio" name="q1" value="Obstétrique (sage-femme / maïeuticien)"><span>Obstétrique (sage-femme / maïeuticien)</span></label>
+    <label class="option"><input type="radio" name="q1" value="Autre filière de santé"><span>Autre filière de santé</span></label>
+    <button class="bouton" data-suivant disabled>Suivant</button>
+  </section>
+
+  <section id="q2" class="cache">
+    <div class="progression"><span>2/6</span><div class="barre"><div style="width:33%"></div></div></div>
+    <p class="question">Est-ce que tu dois demander de l'argent à tes parents pour tes documents ou tes déplacements de stage ?</p>
+    <label class="option"><input type="radio" name="q2" value="Oui, presque à chaque fois"><span>Oui, presque à chaque fois</span></label>
+    <label class="option"><input type="radio" name="q2" value="Oui, souvent"><span>Oui, souvent</span></label>
+    <label class="option"><input type="radio" name="q2" value="Rarement"><span>Rarement</span></label>
+    <label class="option"><input type="radio" name="q2" value="Jamais"><span>Jamais</span></label>
+    <button class="bouton secondaire" data-retour>Retour</button>
+    <button class="bouton" data-suivant disabled>Suivant</button>
+  </section>
+
+  <section id="q3" class="cache">
+    <div class="progression"><span>3/6</span><div class="barre"><div style="width:50%"></div></div></div>
+    <p class="question">Voici 3 idées pour gagner de l'argent avec tes études, sans soigner personne. Lesquelles t'intéressent ? (plusieurs réponses possibles)</p>
+    <label class="option"><input type="checkbox" name="q3" value="A"><span><strong>A.</strong> Créer des contenus santé (affiches, scripts TikTok, fiches) avec l'IA et Canva pour des cliniques et pharmacies. Pack de 10 contenus vendu entre 25.000F et 50.000F.</span></label>
+    <label class="option"><input type="checkbox" name="q3" value="B"><span><strong>B.</strong> Faire de la collecte de données santé avec KoboToolbox et Google Sheets pour des ONG. Entre 30.000F et 75.000F par mission.</span></label>
+    <label class="option"><input type="checkbox" name="q3" value="C"><span><strong>C.</strong> Créer des fiches éducatives que les pharmacies donnent à leurs clients, avec la mention « Fiche éducative, ne remplace pas l'avis de ton médecin ». 10 fiches vendues 20.000F.</span></label>
+    <label class="option"><input type="checkbox" name="q3" value="Aucune"><span>Aucune des 3 ne m'intéresse</span></label>
+    <button class="bouton secondaire" data-retour>Retour</button>
+    <button class="bouton" data-suivant disabled>Suivant</button>
+  </section>
+
+  <section id="q4" class="cache">
+    <div class="progression"><span>4/6</span><div class="barre"><div style="width:66%"></div></div></div>
+    <p class="question">Si un livre t'expliquait ces 3 idées étape par étape, tu l'achèterais ?</p>
+    <label class="option"><input type="radio" name="q4" value="Oui, c'est sûr"><span>Oui, c'est sûr</span></label>
+    <label class="option"><input type="radio" name="q4" value="Oui, si le prix est bon"><span>Oui, si le prix est bon</span></label>
+    <label class="option"><input type="radio" name="q4" value="Je ne sais pas encore"><span>Je ne sais pas encore</span></label>
+    <label class="option"><input type="radio" name="q4" value="Non"><span>Non</span></label>
+    <button class="bouton secondaire" data-retour>Retour</button>
+    <button class="bouton" data-suivant disabled>Suivant</button>
+  </section>
+
+  <section id="q5" class="cache">
+    <div class="progression"><span>5/6</span><div class="barre"><div style="width:83%"></div></div></div>
+    <p class="question">Si ce livre est en vente sur Chariow, quel prix tu serais prêt(e) à payer ?</p>
+    <label class="option"><input type="radio" name="q5" value="Moins de 2.000F"><span>Moins de 2.000F</span></label>
+    <label class="option"><input type="radio" name="q5" value="Entre 2.000F et 3.000F"><span>Entre 2.000F et 3.000F</span></label>
+    <label class="option"><input type="radio" name="q5" value="Entre 3.000F et 5.000F"><span>Entre 3.000F et 5.000F</span></label>
+    <label class="option"><input type="radio" name="q5" value="Entre 5.000F et 10.000F"><span>Entre 5.000F et 10.000F</span></label>
+    <label class="option"><input type="radio" name="q5" value="Plus de 10.000F"><span>Plus de 10.000F</span></label>
+    <label class="option"><input type="radio" name="q5" value="Je ne paierais pas pour ce livre"><span>Je ne paierais pas pour ce livre</span></label>
+    <button class="bouton secondaire" data-retour>Retour</button>
+    <button class="bouton" data-suivant disabled>Suivant</button>
+  </section>
+
+  <section id="q6" class="cache">
+    <div class="progression"><span>6/6</span><div class="barre"><div style="width:100%"></div></div></div>
+    <p class="question">Écris en une phrase ce que tu détestes entendre quand tu demandes de l'argent à tes parents.</p>
+    <textarea id="q6-texte" maxlength="200" placeholder="Ta réponse..."></textarea>
+    <div class="compteur"><span id="q6-compte">0</span>/200</div>
+    <button class="bouton secondaire" data-retour>Retour</button>
+    <button class="bouton" id="btn-envoyer">Envoyer ma réponse</button>
+    <p class="erreur cache" id="erreur-envoi"></p>
+  </section>
+
+  <section id="envoi" class="cache centre">
+    <div class="grand-emoji">⏳</div>
+    <p>Envoi en cours...</p>
+  </section>
+
+  <section id="merci" class="cache centre">
+    <div class="grand-emoji">🎉</div>
+    <h1>Merci ! Ta réponse est enregistrée.</h1>
+    <p>Envoie ce lien à un(e) camarade 🙏</p>
+    <button class="bouton whatsapp" id="btn-whatsapp">Partager sur WhatsApp</button>
+  </section>
+
+  <section id="deja" class="cache centre">
+    <div class="grand-emoji">✅</div>
+    <h1>Tu as déjà répondu à ce sondage.</h1>
+    <p>Merci beaucoup pour ton aide 🙏</p>
+    <button class="bouton whatsapp" id="btn-whatsapp-2">Partager sur WhatsApp</button>
+  </section>
+
+</div>
+
+<p class="footer">Réponses 100 % anonymes · aucune inscription</p>
+
+<script>
+(function () {
+  var ecran = 'accueil';
+  var sections = ['accueil', 'q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'envoi', 'merci', 'deja'];
+
+  function afficher(nom) {
+    ecran = nom;
+    sections.forEach(function (s) {
+      document.getElementById(s).classList.toggle('cache', s !== nom);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function repondreDeja() {
+    afficher('deja');
+  }
+
+  try {
+    var existant = localStorage.getItem('sondage_sante_repondu');
+    if (existant === '1') {
+      repondreDeja();
+      return;
+    }
+  } catch (e) {}
+
+  document.getElementById('btn-commencer').addEventListener('click', function () {
+    afficher('q1');
+  });
+
+  document.querySelectorAll('.option input').forEach(function (entree) {
+    entree.addEventListener('change', function () {
+      var nom = entree.name;
+      if (nom === 'q3') {
+        var aucune = document.querySelector('input[name="q3"][value="Aucune"]');
+        if (entree.value === 'Aucune' && entree.checked) {
+          document.querySelectorAll('input[name="q3"]').forEach(function (c) {
+            if (c.value !== 'Aucune') c.checked = false;
+          });
+        } else if (entree.checked) {
+          aucune.checked = false;
+        }
+      }
+      document.querySelectorAll('input[name="' + nom + '"]').forEach(function (c) {
+        c.closest('.option').classList.toggle('choisi', c.checked);
+      });
+      var section = document.getElementById(nom);
+      section.querySelector('[data-suivant]').disabled = !sectionValide(nom);
+    });
+  });
+
+  function sectionValide(nom) {
+    if (nom === 'q3') {
+      return document.querySelectorAll('input[name="q3"]:checked').length > 0;
+    }
+    if (nom === 'q6') {
+      return document.getElementById('q6-texte').value.trim().length > 0;
+    }
+    return document.querySelector('input[name="' + nom + '"]:checked') !== null;
+  }
+
+  var ordre = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+  document.querySelectorAll('[data-suivant]').forEach(function (bouton) {
+    bouton.addEventListener('click', function () {
+      var i = ordre.indexOf(ecran);
+      afficher(ordre[i + 1]);
+    });
+  });
+  document.querySelectorAll('[data-retour]').forEach(function (bouton) {
+    bouton.addEventListener('click', function () {
+      var i = ordre.indexOf(ecran);
+      afficher(ordre[i - 1]);
+    });
+  });
+
+  var zoneQ6 = document.getElementById('q6-texte');
+  zoneQ6.addEventListener('input', function () {
+    document.getElementById('q6-compte').textContent = zoneQ6.value.length;
+  });
+
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+  }
+
+  function lienPartage() {
+    return window.location.origin + window.location.pathname;
+  }
+
+  function partageWhatsApp() {
+    var message = 'Salut, je prépare un livre pour nous, les étudiants en santé, pour gagner notre propre argent sans toujours le demander aux parents 😅 Ton avis compte, ça prend 3 minutes : ' + lienPartage();
+    window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank');
+  }
+
+  document.getElementById('btn-whatsapp').addEventListener('click', partageWhatsApp);
+  document.getElementById('btn-whatsapp-2').addEventListener('click', partageWhatsApp);
+
+  document.getElementById('btn-envoyer').addEventListener('click', function () {
+    var erreur = document.getElementById('erreur-envoi');
+    erreur.classList.add('cache');
+    afficher('envoi');
+
+    var reponse = {
+      id: uuid(),
+      q1: (document.querySelector('input[name="q1"]:checked') || {}).value,
+      q2: (document.querySelector('input[name="q2"]:checked') || {}).value,
+      q3: Array.prototype.map.call(document.querySelectorAll('input[name="q3"]:checked'), function (c) { return c.value; }),
+      q4: (document.querySelector('input[name="q4"]:checked') || {}).value,
+      q5: (document.querySelector('input[name="q5"]:checked') || {}).value,
+      q6: zoneQ6.value.trim()
+    };
+
+    fetch('/api/reponse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reponse)
+    }).then(function (res) {
+      if (res.status === 409) {
+        try { localStorage.setItem('sondage_sante_repondu', '1'); } catch (e) {}
+        repondreDeja();
+        return;
+      }
+      if (!res.ok) throw new Error('erreur');
+      try { localStorage.setItem('sondage_sante_repondu', '1'); } catch (e) {}
+      afficher('merci');
+    }).catch(function () {
+      afficher('q6');
+      erreur.textContent = 'Connexion difficile. Vérifie ton réseau et réessaie.';
+      erreur.classList.remove('cache');
+    });
+  });
+})();
+</script>
+</body>
+</html>

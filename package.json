@@ -1,0 +1,13 @@
+{
+  "name": "sondage-livre-etudiants-sante",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sondage mobile-first pour valider l'idée d'un ebook pour les étudiants en santé au Togo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

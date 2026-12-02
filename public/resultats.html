@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Résultats du sondage</title>
+<style>
+  :root {
+    --vert: #2e7d32;
+    --vert-fonce: #1b5e20;
+    --vert-clair: #e8f5e9;
+    --texte: #1c2b1d;
+    --gris: #5f6f60;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--vert-clair);
+    color: var(--texte);
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .bande {
+    background: var(--vert);
+    color: #fff;
+    padding: 14px 16px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .carte {
+    background: #fff;
+    max-width: 640px;
+    margin: 16px auto 32px;
+    border-radius: 14px;
+    padding: 22px 18px 26px;
+    box-shadow: 0 1px 4px rgba(27,94,32,.15);
+  }
+  h1 { font-size: 21px; color: var(--vert-fonce); margin-bottom: 14px; }
+  h2 { font-size: 18px; color: var(--vert-fonce); margin: 26px 0 10px; }
+  .gros { font-size: 34px; font-weight: 800; color: var(--vert); }
+  .encadre {
+    background: var(--vert-clair);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 12px 0;
+  }
+  .barre-ligne { margin-bottom: 10px; }
+  .barre-libelle { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; margin-bottom: 3px; }
+  .barre-fond { height: 22px; background: #dceadd; border-radius: 6px; overflow: hidden; }
+  .barre-plein { height: 100%; background: var(--vert); }
+  .rang { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e5efe6; }
+  .rang:last-child { border-bottom: none; }
+  .rang .position { font-weight: 800; color: var(--vert-fonce); }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e5efe6; font-size: 16px; vertical-align: top; }
+  th { color: var(--vert-fonce); }
+  .btn-copier {
+    background: var(--vert);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .bouton {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    border: none;
+    border-radius: 12px;
+    background: var(--vert);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  .bouton.secondaire { background: #fff; color: var(--vert-fonce); border: 2px solid var(--vert); }
+  input[type="password"] {
+    width: 100%;
+    min-height: 52px;
+    border: 2px solid #cfe3d0;
+    border-radius: 12px;
+    padding: 0 14px;
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+  input[type="password"]:focus { outline: none; border-color: var(--vert); }
+  .erreur { color: #b3261e; margin-top: 10px; }
+  .cache { display: none; }
+  .date-maj { font-size: 15px; color: var(--gris); margin-bottom: 6px; }
+  .vide { color: var(--gris); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="bande">📊 Résultats · accès privé</div>
+
+<div class="carte">
+
+  <section id="ecran-mdp">
+    <h1>Page protégée</h1>
+    <p>Entre le mot de passe pour voir les résultats du sondage.</p>
+    <input type="password" id="mdp" placeholder="Mot de passe" autocomplete="current-password">
+    <button class="bouton" id="btn-voir">Voir les résultats</button>
+    <p class="erreur cache" id="erreur-mdp"></p>
+  </section>
+
+  <section id="ecran-resultats" class="cache">
+    <h1>Résultats du sondage</h1>
+    <p class="date-maj" id="date-maj"></p>
+    <button class="bouton secondaire" id="btn-export">⬇️ Exporter en CSV</button>
+
+    <div class="encadre">
+      <div class="gros" id="total">0</div>
+      <div>réponses enregistrées</div>
+    </div>
+
+    <div class="encadre">
+      <div><strong>Indicateur clé — intention d'achat (Q4)</strong></div>
+      <div class="gros" id="pct-oui">0 %</div>
+      <div id="detail-oui"></div>
+      <div style="margin-top:8px"><strong>Prix le plus choisi (Q5) :</strong> <span id="prix-choisi"></span></div>
+    </div>
+
+    <h2>Q1 · Filière</h2>
+    <div id="graph-q1"></div>
+
+    <h2>Q2 · Demander de l'argent aux parents</h2>
+    <div id="graph-q2"></div>
+
+    <h2>Q3 · Idées qui intéressent</h2>
+    <p class="date-maj">Une même personne peut cocher plusieurs idées.</p>
+    <div id="graph-q3"></div>
+
+    <h2>Q3 · Classement des idées (du plus choisi au moins choisi)</h2>
+    <div id="classement-q3"></div>
+
+    <h2>Q4 · Achat du livre</h2>
+    <div id="graph-q4"></div>
+
+    <h2>Q5 · Prix prêt(e) à payer (Chariow)</h2>
+    <div id="graph-q5"></div>
+
+    <h2>Q6 · Témoignages</h2>
+    <div id="tableau-q6"></div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  function esc(t) {
+    var d = document.createElement('div');
+    d.textContent = t == null ? '' : String(t);
+    return d.innerHTML;
+  }
+
+  function graphique(element, comptes) {
+    var cible = document.getElementById(element);
+    var entrees = Object.entries(comptes || {});
+    if (entrees.length === 0) {
+      cible.innerHTML = '<p class="vide">Aucune réponse pour l\'instant.</p>';
+      return;
+    }
+    var total = entrees.reduce(function (s, e) { return s + e[1]; }, 0);
+    cible.innerHTML = entrees.map(function (e) {
+      var pct = total ? Math.round((e[1] / total) * 100) : 0;
+      return '<div class="barre-ligne">'
+        + '<div class="barre-libelle"><span>' + esc(e[0]) + '</span><strong>' + pct + ' % (' + e[1] + ')</strong></div>'
+        + '<div class="barre-fond"><div class="barre-plein" style="width:' + pct + '%"></div></div>'
+        + '</div>';
+    }).join('');
+  }
+
+  function afficherResultats(d) {
+    document.getElementById('ecran-mdp').classList.add('cache');
+    document.getElementById('ecran-resultats').classList.remove('cache');
+    document.getElementById('total').textContent = d.total;
+    document.getElementById('date-maj').textContent = 'Mis à jour le ' + new Date(d.dateGeneration).toLocaleString('fr-FR');
+
+    document.getElementById('pct-oui').textContent = d.indicateur.pourcentageOuiQ4 + ' %';
+    document.getElementById('detail-oui').textContent = d.indicateur.ouiSur + ' « Oui, c\'est sûr » + ' + d.indicateur.ouiSiPrixBon + ' « Oui, si le prix est bon »';
+    document.getElementById('prix-choisi').textContent = d.indicateur.prixLePlusChoisi
+      ? d.indicateur.prixLePlusChoisi + ' (' + d.indicateur.nombrePrixChoisi + ' choix)'
+      : 'Pas encore de données';
+
+    graphique('graph-q1', d.q1);
+    graphique('graph-q2', d.q2);
+    graphique('graph-q3', d.q3);
+    graphique('graph-q4', d.q4);
+    graphique('graph-q5', d.q5);
+
+    var libelles = {
+      A: 'A. Contenus santé avec IA et Canva',
+      B: 'B. Collecte de données santé (KoboToolbox)',
+      C: 'C. Fiches éducatives pour pharmacies'
+    };
+    document.getElementById('classement-q3').innerHTML = d.classementQ3.map(function (item, i) {
+      return '<div class="rang"><span class="position">' + (i + 1) + '.</span><span>' + esc(libelles[item.idee]) + '</span><strong style="margin-left:auto">' + item.nombre + '</strong></div>';
+    }).join('');
+
+    var tableau = document.getElementById('tableau-q6');
+    if (!d.q6 || d.q6.length === 0) {
+      tableau.innerHTML = '<p class="vide">Aucun témoignage pour l\'instant.</p>';
+    } else {
+      tableau.innerHTML = '<table><thead><tr><th>Date</th><th>Témoignage</th><th></th></tr></thead><tbody>'
+        + d.q6.map(function (t, i) {
+          return '<tr><td>' + esc(new Date(t.date).toLocaleDateString('fr-FR')) + '</td><td>' + esc(t.texte) + '</td>'
+            + '<td><button class="btn-copier" data-copier="' + i + '">Copier</button></td></tr>';
+        }).join('')
+        + '</tbody></table>';
+      tableau.querySelectorAll('[data-copier]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var texte = d.q6[Number(btn.getAttribute('data-copier'))].texte;
+          navigator.clipboard.writeText(texte).then(function () {
+            btn.textContent = 'Copié ✓';
+            setTimeout(function () { btn.textContent = 'Copier'; }, 1500);
+          });
+        });
+      });
+    }
+  }
+
+  function charger(motdepasse) {
+    return fetch('/api/resultats', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ motdepasse: motdepasse })
+    });
+  }
+
+  document.getElementById('btn-voir').addEventListener('click', function () {
+    var erreur = document.getElementById('erreur-mdp');
+    erreur.classList.add('cache');
+    var mdp = document.getElementById('mdp').value;
+    charger(mdp).then(function (res) {
+      if (res.status === 401) {
+        erreur.textContent = 'Mot de passe incorrect.';
+        erreur.classList.remove('cache');
+        return;
+      }
+      if (res.status === 429) {
+        erreur.textContent = 'Trop de tentatives. Réessaie dans 15 minutes.';
+        erreur.classList.remove('cache');
+        return;
+      }
+      return res.json().then(function (d) {
+        try { sessionStorage.setItem('sondage_mdp', mdp); } catch (e) {}
+        afficherResultats(d);
+      });
+    }).catch(function () {
+      erreur.textContent = 'Erreur de connexion. Réessaie.';
+      erreur.classList.remove('cache');
+    });
+  });
+
+  document.getElementById('mdp').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('btn-voir').click();
+  });
+
+  document.getElementById('btn-export').addEventListener('click', function () {
+    var mdp = '';
+    try { mdp = sessionStorage.getItem('sondage_mdp') || ''; } catch (e) {}
+    fetch('/api/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ motdepasse: mdp })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('erreur');
+      return res.text();
+    }).then(function (csv) {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'reponses-sondage.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  });
+
+  try {
+    var mdpEnregistre = sessionStorage.getItem('sondage_mdp');
+    if (mdpEnregistre) {
+      charger(mdpEnregistre).then(function (res) {
+        if (res.ok) return res.json().then(afficherResultats);
+      }).catch(function () {});
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
